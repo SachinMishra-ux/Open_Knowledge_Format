@@ -1,7 +1,7 @@
 # google-okf
 
 [![PyPI version](https://img.shields.io/pypi/v/google-okf.svg)](https://pypi.org/project/google-okf/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25228365.svg)](https://doi.org/10.5281/zenodo.25228365)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25228365-blue.svg)](https://doi.org/10.5281/zenodo.25228365)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--0792--9084-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0006-0792-9084)
 [![CI Testing](https://github.com/SachinMishra-ux/Open_Knowledge_Format/actions/workflows/ci.yml/badge.svg)](https://github.com/SachinMishra-ux/Open_Knowledge_Format/actions/workflows/ci.yml)
 [![Python versions](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue.svg)](https://pypi.org/project/google-okf/)

@@ -1,6 +1,6 @@
 # Research Paper: Page-Wise Multimodal Chunking with Google OKF
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25228365.svg)](https://doi.org/10.5281/zenodo.25228365)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25228365-blue.svg)](https://doi.org/10.5281/zenodo.25228365)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--0792--9084-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0006-0792-9084)
 
 This directory contains the manuscript, BibTeX bibliography, Overleaf bundle, and publication-grade SVG/PDF diagrams for:
