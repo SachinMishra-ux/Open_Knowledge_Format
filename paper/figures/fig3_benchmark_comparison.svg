@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="bshadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="460" fill="#FFFFFF" rx="12"/>
+
+  <!-- Title -->
+  <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Figure 3: Published Empirical Benchmarks Supporting Page-Wise Multimodal Retrieval</text>
+  <text x="560" y="54" text-anchor="middle" font-size="12" fill="#475569">Synthesis of Verified Literature Results Across Chunking Granularity (NVIDIA 2024) and Visual Document Retrieval (ViDoRe v1 &amp; v2)</text>
+
+  <!-- PANEL A: ViDoRe v1 (ColPali vs OCR+Text Chunking) -->
+  <rect x="24" y="78" width="525" height="330" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#bshadow)"/>
+  <text x="44" y="106" font-size="13.5" font-weight="700" fill="#0F172A">A. Page-Level Vision Retrieval vs. OCR + Text Chunking</text>
+  <text x="44" y="124" font-size="11" fill="#64748B">ViDoRe v1 Benchmark — Average NDCG@5 (Faysse et al., ICLR 2025)</text>
+
+  <!-- Gridlines Panel A -->
+  <line x1="210" y1="145" x2="210" y2="335" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="274" y1="145" x2="274" y2="335" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="338" y1="145" x2="338" y2="335" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="402" y1="145" x2="402" y2="335" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="466" y1="145" x2="466" y2="335" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="530" y1="145" x2="530" y2="335" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+
+  <!-- Scale labels Panel A (0 to 100 -> 320px width = 3.2px per point) -->
+  <text x="210" y="352" text-anchor="middle" font-size="10" fill="#64748B">0%</text>
+  <text x="274" y="352" text-anchor="middle" font-size="10" fill="#64748B">20%</text>
+  <text x="338" y="352" text-anchor="middle" font-size="10" fill="#64748B">40%</text>
+  <text x="402" y="352" text-anchor="middle" font-size="10" fill="#64748B">60%</text>
+  <text x="466" y="352" text-anchor="middle" font-size="10" fill="#64748B">80%</text>
+  <text x="530" y="352" text-anchor="middle" font-size="10" fill="#64748B">100%</text>
+
+  <!-- Bar 1: ColPali (81.3%) -> 81.3 * 3.2 = 260.2px -->
+  <text x="200" y="180" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F766E">ColPali (PaliGemma-3B)</text>
+  <text x="200" y="195" text-anchor="end" font-size="9.5" fill="#64748B">Page Image Late-Interaction</text>
+  <rect x="210" y="164" width="260" height="36" rx="5" fill="#0D9488"/>
+  <text x="478" y="187" font-size="12" font-weight="700" fill="#0F766E">81.3%</text>
+
+  <!-- Bar 2: Best OCR + Text Chunking (67.0%) -> 67.0 * 3.2 = 214.4px -->
+  <text x="200" y="248" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">Best OCR + Text Chunking</text>
+  <text x="200" y="263" text-anchor="end" font-size="9.5" fill="#64748B">Unstructured + Dense Embed</text>
+  <rect x="210" y="232" width="214" height="36" rx="5" fill="#94A3B8"/>
+  <text x="432" y="255" font-size="12" font-weight="700" fill="#475569">67.0%</text>
+
+  <!-- Delta Callout -->
+  <rect x="44" y="294" width="485" height="32" rx="6" fill="#CCFBF1" stroke="#14B8A6"/>
+  <text x="286" y="315" text-anchor="middle" font-size="11.5" font-weight="700" fill="#115E59">+14.3 pts NDCG@5 Gain by Eliminating OCR + Text Splitting</text>
+
+  <text x="44" y="388" font-size="10" fill="#475569">Source: Faysse et al. (ICLR 2025, arXiv:2407.01449). ViDoRe v1 evaluates page-level</text>
+  <text x="44" y="401" font-size="10" fill="#475569">retrieval across DocVQA, InfoVQA, TAT-DQA, ArxivQA, and enterprise PDFs.</text>
+
+  <!-- PANEL B: Next-Gen Benchmarks & Chunking Evidence -->
+  <rect x="571" y="78" width="525" height="330" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#bshadow)"/>
+  <text x="591" y="106" font-size="13.5" font-weight="700" fill="#0F172A">B. Verified Multimodal &amp; Page-Chunking Evidence</text>
+  <text x="591" y="124" font-size="11" fill="#64748B">Cross-Study Summary Across Paginated &amp; Visual Retrieval Benchmarks</text>
+
+  <!-- Card 1: NVIDIA 2024 -->
+  <rect x="591" y="142" width="485" height="72" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="591" y="142" width="8" height="72" rx="4" fill="#2563EB"/>
+  <text x="612" y="164" font-size="12" font-weight="700" fill="#1E3A8A">NVIDIA Chunking Benchmark (2024)</text>
+  <text x="612" y="182" font-size="11" fill="#334155">Page-Level Chunking achieved highest accuracy (<tspan font-weight="700" fill="#1D4ED8">0.648</tspan>) and lowest</text>
+  <text x="612" y="199" font-size="11" fill="#334155">variance (<tspan font-weight="700" fill="#1D4ED8">σ = 0.107</tspan>) across financial, legal, and research PDFs.</text>
+
+  <!-- Card 2: Gemini Embedding 2 on ViDoRe v2 -->
+  <rect x="591" y="226" width="485" height="72" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+  <rect x="591" y="226" width="8" height="72" rx="4" fill="#0D9488"/>
+  <text x="612" y="248" font-size="12" font-weight="700" fill="#0F766E">Gemini Embedding 2 on ViDoRe v2 (Google DeepMind, 2026)</text>
+  <text x="612" y="266" font-size="11" fill="#334155">Scores <tspan font-weight="700" fill="#0F766E">64.9 NDCG@10</tspan> on blind contextual multilingual visual queries</text>
+  <text x="612" y="283" font-size="11" fill="#334155">with native MRL scaling (3072d → 768d) in a single vector per page.</text>
+
+  <!-- Card 3: Voyage & Semantic Chunking Reality Check -->
+  <rect x="591" y="310" width="485" height="80" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <rect x="591" y="310" width="8" height="80" rx="4" fill="#D97706"/>
+  <text x="612" y="331" font-size="12" font-weight="700" fill="#92400E">Voyage Multimodal 3.5 (2026) &amp; Qu et al. (NAACL 2025)</text>
+  <text x="612" y="349" font-size="11" fill="#334155">• <tspan font-weight="600">voyage-multimodal-3.5</tspan>: +3.03% over v3 across 15+ visual doc datasets.</text>
+  <text x="612" y="366" font-size="11" fill="#334155">• <tspan font-weight="600">Qu et al. (arXiv:2410.13070)</tspan>: Semantic text chunking incurs heavy</text>
+  <text x="612" y="381" font-size="11" fill="#334155">  compute without consistent gains over fixed splitting on BEIR/RAGBench.</text>
+
+  <!-- Footer Note -->
+  <text x="560" y="438" text-anchor="middle" font-size="10.5" font-style="italic" fill="#64748B">Note: All reported metrics are drawn strictly from published peer-reviewed papers and official technical evaluations; benchmarks use distinct protocols and are not cross-comparable on a single axis.</text>
+</svg>

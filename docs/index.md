@@ -6,6 +6,8 @@ By standardizing documents (PDF, DOCX, DOC, PPTX, PPT, Markdown, TXT) and databa
 
 * **PyPI Link**: [google-okf on PyPI](https://pypi.org/project/google-okf/)
 * **Repository**: [GitHub Repository](https://github.com/SachinMishra-ux/Open_Knowledge_Format)
+* **Research Paper (Zenodo DOI)**: [10.5281/zenodo.25228365](https://doi.org/10.5281/zenodo.25228365)
+* **Author ORCID**: [0009-0006-0792-9084](https://orcid.org/0009-0006-0792-9084)
 
 ---
 

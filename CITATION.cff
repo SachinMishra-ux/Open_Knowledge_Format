@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use google-okf or the Page-Wise Multimodal OKF Chunking architecture, please cite it using these metadata."
+type: software
+title: "google-okf: Page-Wise Multimodal Chunking with the Open Knowledge Format"
+version: "0.2.0"
+date-released: "2026-12-15"
+doi: "10.5281/zenodo.25228365"
+url: "https://github.com/SachinMishra-ux/Open_Knowledge_Format"
+repository-code: "https://github.com/SachinMishra-ux/Open_Knowledge_Format"
+license: MIT
+authors:
+  - family-names: "Mishra"
+    given-names: "Sachin"
+    email: "sachin19566@gmail.com"
+    orcid: "https://orcid.org/0009-0006-0792-9084"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Mishra"
+      given-names: "Sachin"
+      orcid: "https://orcid.org/0009-0006-0792-9084"
+  title: "Page-Wise Multimodal Chunking with the Open Knowledge Format: Eliminating Structural Fragmentation for Grounded Retrieval-Augmented Generation"
+  year: 2026
+  doi: "10.5281/zenodo.25228365"
+  url: "https://doi.org/10.5281/zenodo.25228365"
+  publisher:
+    name: "Zenodo"

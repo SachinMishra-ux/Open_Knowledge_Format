@@ -1,6 +1,8 @@
 # google-okf
 
 [![PyPI version](https://img.shields.io/pypi/v/google-okf.svg)](https://pypi.org/project/google-okf/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25228365.svg)](https://doi.org/10.5281/zenodo.25228365)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0006--0792--9084-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0006-0792-9084)
 [![CI Testing](https://github.com/SachinMishra-ux/Open_Knowledge_Format/actions/workflows/ci.yml/badge.svg)](https://github.com/SachinMishra-ux/Open_Knowledge_Format/actions/workflows/ci.yml)
 [![Python versions](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue.svg)](https://pypi.org/project/google-okf/)
 [![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey.svg)](https://github.com/SachinMishra-ux/Open_Knowledge_Format/actions)
@@ -290,9 +292,29 @@ To bridge the gap between raw enterprise datasets and production-grade RAG, we a
 
 ---
 
+## 📄 Research Paper & Citation
+
+If you use `google-okf` or the Page-Wise Multimodal OKF Chunking methodology in your research or production systems, please cite:
+
+> **Mishra, S. (2026).** *Page-Wise Multimodal Chunking with the Open Knowledge Format: Eliminating Structural Fragmentation for Grounded Retrieval-Augmented Generation.* Zenodo. https://doi.org/10.5281/zenodo.25228365
+
+```bibtex
+@misc{mishra2026pagewiseokf,
+  author    = {Sachin Mishra},
+  title     = {Page-Wise Multimodal Chunking with the Open Knowledge Format: Eliminating Structural Fragmentation for Grounded Retrieval-Augmented Generation},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25228365},
+  url       = {https://doi.org/10.5281/zenodo.25228365}
+}
+```
+
+---
+
 ## 👤 Author
 
 * **Sachin Mishra**  
+  * 🆔 ORCID: [0009-0006-0792-9084](https://orcid.org/0009-0006-0792-9084)
   * 📧 Email: [sachin19566@gmail.com](mailto:sachin19566@gmail.com)
   * 🐙 GitHub: [@SachinMishra-ux](https://github.com/SachinMishra-ux)
 

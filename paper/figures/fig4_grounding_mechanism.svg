@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <filter id="gshadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="420" fill="#FFFFFF" rx="12"/>
+
+  <!-- Title -->
+  <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Figure 4: Four Grounding Pillars of Page-Wise Multimodal OKF Retrieval</text>
+  <text x="560" y="54" text-anchor="middle" font-size="12.5" fill="#475569">How Whole-Page Visual Indexing and Structured OKF Metadata Reduce Hallucinations in Downstream LLM/VLM Generation</text>
+
+  <!-- Pillar 1 -->
+  <rect x="28" y="80" width="248" height="206" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" filter="url(#gshadow)"/>
+  <circle cx="62" cy="112" r="16" fill="#2563EB"/>
+  <text x="62" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="88" y="110" font-size="12.5" font-weight="700" fill="#1E3A8A">Zero Table &amp; Figure</text>
+  <text x="88" y="126" font-size="12.5" font-weight="700" fill="#1E3A8A">Tearing</text>
+  <text x="44" y="156" font-size="11" fill="#334155">Headers, numeric rows, units,</text>
+  <text x="44" y="173" font-size="11" fill="#334155">footnotes, and chart axes stay</text>
+  <text x="44" y="190" font-size="11" fill="#334155">bound inside one atomic page.</text>
+  <rect x="44" y="212" width="216" height="58" rx="6" fill="#FFFFFF" stroke="#BFDBFE"/>
+  <text x="152" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">Eliminates Failure Mode:</text>
+  <text x="152" y="249" text-anchor="middle" font-size="10" fill="#475569">Orphaned figures &amp; detached</text>
+  <text x="152" y="262" text-anchor="middle" font-size="10" fill="#475569">table headers in RAG prompts</text>
+
+  <!-- Pillar 2 -->
+  <rect x="298" y="80" width="248" height="206" rx="10" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.5" filter="url(#gshadow)"/>
+  <circle cx="332" cy="112" r="16" fill="#0D9488"/>
+  <text x="332" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="358" y="110" font-size="12.5" font-weight="700" fill="#115E59">Deterministic Page</text>
+  <text x="358" y="126" font-size="12.5" font-weight="700" fill="#115E59">Provenance (OKF)</text>
+  <text x="314" y="156" font-size="11" fill="#334155">Every vector carries structured</text>
+  <text x="314" y="173" font-size="11" fill="#334155">YAML frontmatter: exact URI</text>
+  <text x="314" y="190" font-size="11" fill="#334155">(#page=N), source, and tags.</text>
+  <rect x="314" y="212" width="216" height="58" rx="6" fill="#FFFFFF" stroke="#99F6E4"/>
+  <text x="422" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#0F766E">Enables Verifiability:</text>
+  <text x="422" y="249" text-anchor="middle" font-size="10" fill="#475569">Human-auditable citations &amp;</text>
+  <text x="422" y="262" text-anchor="middle" font-size="10" fill="#475569">strict Metadata-RAG filtering</text>
+
+  <!-- Pillar 3 -->
+  <rect x="568" y="80" width="248" height="206" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5" filter="url(#gshadow)"/>
+  <circle cx="602" cy="112" r="16" fill="#4F46E5"/>
+  <text x="602" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="628" y="110" font-size="12.5" font-weight="700" fill="#312E81">Graph-RAG Neighbor</text>
+  <text x="628" y="126" font-size="12.5" font-weight="700" fill="#312E81">Traversal</text>
+  <text x="584" y="156" font-size="11" fill="#334155">Relative Markdown links bind</text>
+  <text x="584" y="173" font-size="11" fill="#334155">page_k to page_(k±1) and the</text>
+  <text x="584" y="190" font-size="11" fill="#334155">parent document overview.</text>
+  <rect x="584" y="212" width="216" height="58" rx="6" fill="#FFFFFF" stroke="#C7D2FE"/>
+  <text x="692" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#4338CA">Handles Multi-Page Spans:</text>
+  <text x="692" y="249" text-anchor="middle" font-size="10" fill="#475569">1-hop expansion recovers split</text>
+  <text x="692" y="262" text-anchor="middle" font-size="10" fill="#475569">paragraphs without bloat</text>
+
+  <!-- Pillar 4 -->
+  <rect x="838" y="80" width="254" height="206" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" filter="url(#gshadow)"/>
+  <circle cx="872" cy="112" r="16" fill="#D97706"/>
+  <text x="872" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="898" y="110" font-size="12.5" font-weight="700" fill="#78350F">Compact High-Signal</text>
+  <text x="898" y="126" font-size="12.5" font-weight="700" fill="#78350F">Context Windows</text>
+  <text x="854" y="156" font-size="11" fill="#334155">Retrieving top-3 exact pages</text>
+  <text x="854" y="173" font-size="11" fill="#334155">replaces 15–20 noisy micro-</text>
+  <text x="854" y="190" font-size="11" fill="#334155">chunks in the LLM prompt.</text>
+  <rect x="854" y="212" width="222" height="58" rx="6" fill="#FFFFFF" stroke="#FDE68A"/>
+  <text x="965" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Mitigates Lost-in-the-Middle:</text>
+  <text x="965" y="249" text-anchor="middle" font-size="10" fill="#475569">Higher signal-to-noise ratio</text>
+  <text x="965" y="262" text-anchor="middle" font-size="10" fill="#475569">(Liu et al., TACL 2024)</text>
+
+  <!-- Converging arrows to Bottom Outcome Banner -->
+  <path d="M 152 286 L 152 318 L 560 318 L 560 332" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#arr-g)"/>
+  <path d="M 422 286 L 422 318" stroke="#0F766E" stroke-width="1.8" fill="none"/>
+  <path d="M 692 286 L 692 318" stroke="#0F766E" stroke-width="1.8" fill="none"/>
+  <path d="M 965 286 L 965 318 L 560 318" stroke="#0F766E" stroke-width="1.8" fill="none"/>
+
+  <!-- Outcome Banner -->
+  <rect x="110" y="340" width="900" height="58" rx="10" fill="#0F766E" filter="url(#gshadow)"/>
+  <text x="560" y="365" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Outcome: Grounded, Auditable, Layout-Preserving Retrieval-Augmented Generation</text>
+  <text x="560" y="385" text-anchor="middle" font-size="11.5" fill="#CCFBF1">Dual visual (PNG) + structured text (OKF Markdown) context feeds both Multimodal VLMs and Text LLMs with exact page-level citations.</text>
+</svg>

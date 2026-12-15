@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="mshadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="480" fill="#FFFFFF" rx="12"/>
+
+  <!-- Title -->
+  <text x="560" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Figure 5: Live Empirical Benchmark on the MiG-29 Flight Manual (MIG29-Flight-Manual-Pt-1.pdf)</text>
+  <text x="560" y="52" text-anchor="middle" font-size="12" fill="#475569">10-Page Technical Aviation Manual Subset (0 Extractable Text Chars; Diagrams, Tables &amp; Schematics) — 10 Ground-Truth Engineering Queries</text>
+
+  <!-- PANEL A: Per-Query Top-1 Cosine Similarity (768d vs 3072d) -->
+  <rect x="24" y="72" width="625" height="364" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#mshadow)"/>
+  <text x="44" y="98" font-size="13.5" font-weight="700" fill="#0F172A">A. Per-Query Top-1 Cosine Similarity (All 10/10 Ranked #1)</text>
+  <text x="44" y="116" font-size="10.5" fill="#64748B">google-okf v0.2.0 Page-Wise PNG Rendering (150 DPI) + Live gemini-embedding-2</text>
+
+  <!-- Legend Panel A -->
+  <rect x="405" y="84" width="12" height="12" rx="2" fill="#0D9488"/>
+  <text x="422" y="94" font-size="10.5" font-weight="600" fill="#0F766E">768d MRL (avg 0.534)</text>
+  <rect x="405" y="102" width="12" height="12" rx="2" fill="#2563EB"/>
+  <text x="422" y="112" font-size="10.5" font-weight="600" fill="#1D4ED8">3072d Full (avg 0.519)</text>
+
+  <!-- Y-axis gridlines (0.0 to 0.70 -> height 224px, y from 372 down to 148, 320px per 1.0) -->
+  <line x1="72" y1="372" x2="628" y2="372" stroke="#94A3B8" stroke-width="1.2"/>
+  <line x1="72" y1="308" x2="628" y2="308" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="72" y1="244" x2="628" y2="244" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+  <line x1="72" y1="180" x2="628" y2="180" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+
+  <text x="64" y="376" text-anchor="end" font-size="10" fill="#64748B">0.0</text>
+  <text x="64" y="312" text-anchor="end" font-size="10" fill="#64748B">0.2</text>
+  <text x="64" y="248" text-anchor="end" font-size="10" fill="#64748B">0.4</text>
+  <text x="64" y="184" text-anchor="end" font-size="10" fill="#64748B">0.6</text>
+
+  <!-- Bars for Q1..Q10 (scale: h = val * 320, y = 372 - h; spacing 54px starting x=86) -->
+  <!-- Q1: 0.518 (h=166, y=206), 0.504 (h=161, y=211) -->
+  <rect x="84" y="206" width="18" height="166" rx="3" fill="#0D9488"/>
+  <rect x="104" y="211" width="18" height="161" rx="3" fill="#2563EB"/>
+  <text x="103" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q1</text>
+  <text x="103" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">TOC</text>
+
+  <!-- Q2: 0.491 (h=157, y=215), 0.468 (h=150, y=222) -->
+  <rect x="139" y="215" width="18" height="157" rx="3" fill="#0D9488"/>
+  <rect x="159" y="222" width="18" height="150" rx="3" fill="#2563EB"/>
+  <text x="158" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q2</text>
+  <text x="158" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">HUD</text>
+
+  <!-- Q3: 0.557 (h=178, y=194), 0.546 (h=175, y=197) -->
+  <rect x="194" y="194" width="18" height="178" rx="3" fill="#0D9488"/>
+  <rect x="214" y="197" width="18" height="175" rx="3" fill="#2563EB"/>
+  <text x="213" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q3</text>
+  <text x="213" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">Index</text>
+
+  <!-- Q4: 0.574 (h=184, y=188), 0.548 (h=175, y=197) -->
+  <rect x="249" y="188" width="18" height="184" rx="3" fill="#0D9488"/>
+  <rect x="269" y="197" width="18" height="175" rx="3" fill="#2563EB"/>
+  <text x="268" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q4</text>
+  <text x="268" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">3-View</text>
+
+  <!-- Q5: 0.573 (h=183, y=189), 0.559 (h=179, y=193) -->
+  <rect x="304" y="189" width="18" height="183" rx="3" fill="#0D9488"/>
+  <rect x="324" y="193" width="18" height="179" rx="3" fill="#2563EB"/>
+  <text x="323" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q5</text>
+  <text x="323" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">Fuel</text>
+
+  <!-- Q6: 0.522 (h=167, y=205), 0.512 (h=164, y=208) -->
+  <rect x="359" y="205" width="18" height="167" rx="3" fill="#0D9488"/>
+  <rect x="379" y="208" width="18" height="164" rx="3" fill="#2563EB"/>
+  <text x="378" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q6</text>
+  <text x="378" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">NH RPM</text>
+
+  <!-- Q7: 0.523 (h=167, y=205), 0.502 (h=161, y=211) -->
+  <rect x="414" y="205" width="18" height="167" rx="3" fill="#0D9488"/>
+  <rect x="434" y="211" width="18" height="161" rx="3" fill="#2563EB"/>
+  <text x="433" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q7</text>
+  <text x="433" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">AB Ign</text>
+
+  <!-- Q8: 0.545 (h=174, y=198), 0.526 (h=168, y=204) -->
+  <rect x="469" y="198" width="18" height="174" rx="3" fill="#0D9488"/>
+  <rect x="489" y="204" width="18" height="168" rx="3" fill="#2563EB"/>
+  <text x="488" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q8</text>
+  <text x="488" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">Faults</text>
+
+  <!-- Q9: 0.494 (h=158, y=214), 0.491 (h=157, y=215) -->
+  <rect x="524" y="214" width="18" height="158" rx="3" fill="#0D9488"/>
+  <rect x="544" y="215" width="18" height="157" rx="3" fill="#2563EB"/>
+  <text x="543" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q9</text>
+  <text x="543" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">APU kW</text>
+
+  <!-- Q10: 0.546 (h=175, y=197), 0.537 (h=172, y=200) -->
+  <rect x="579" y="197" width="18" height="175" rx="3" fill="#0D9488"/>
+  <rect x="599" y="200" width="18" height="172" rx="3" fill="#2563EB"/>
+  <text x="598" y="388" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Q10</text>
+  <text x="598" y="401" text-anchor="middle" font-size="8.5" fill="#64748B">Tank 1</text>
+
+  <text x="336" y="424" text-anchor="middle" font-size="10" font-weight="600" fill="#0F766E">✓ 10/10 Queries Achieved Rank #1 (100% Recall@1, 1.000 MRR) on Both 768d MRL and 3072d Full</text>
+
+  <!-- PANEL B: Strategy Comparison on MiG-29 Manual -->
+  <rect x="668" y="72" width="428" height="364" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#mshadow)"/>
+  <text x="688" y="98" font-size="13.5" font-weight="700" fill="#0F172A">B. Strategy Comparison (Recall@1 &amp; Cost)</text>
+  <text x="688" y="116" font-size="10.5" fill="#64748B">Scanned MiG-29 Technical Manual (Zero Embedded Text)</text>
+
+  <!-- Strategy 1 -->
+  <rect x="688" y="134" width="388" height="58" rx="7" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="702" y="154" font-size="11.5" font-weight="700" fill="#991B1B">Recursive Character Splitter (Text)</text>
+  <rect x="702" y="164" width="240" height="14" rx="4" fill="#FEE2E2"/>
+  <rect x="702" y="164" width="6" height="14" rx="3" fill="#DC2626"/>
+  <text x="952" y="176" font-size="11" font-weight="700" fill="#DC2626">0.0% (0 chunks)</text>
+
+  <!-- Strategy 2 -->
+  <rect x="688" y="204" width="388" height="58" rx="7" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="702" y="224" font-size="11.5" font-weight="700" fill="#92400E">Semantic Chunking (Text-Only)</text>
+  <rect x="702" y="234" width="240" height="14" rx="4" fill="#FEF3C7"/>
+  <rect x="702" y="234" width="6" height="14" rx="3" fill="#D97706"/>
+  <text x="952" y="246" font-size="11" font-weight="700" fill="#D97706">0.0% (0 chunks)</text>
+
+  <!-- Strategy 3 -->
+  <rect x="688" y="274" width="388" height="66" rx="7" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.8"/>
+  <text x="702" y="294" font-size="11.5" font-weight="700" fill="#0F766E">Page-Wise OKF + Gemini Embed 2 (768d MRL)</text>
+  <rect x="702" y="303" width="240" height="14" rx="4" fill="#0D9488"/>
+  <text x="952" y="315" font-size="11.5" font-weight="700" fill="#0F766E">100.0% R@1</text>
+  <text x="702" y="332" font-size="9.5" fill="#115E59">3.0 KB/page (4× smaller) • 3.18 s/page • Zero OCR</text>
+
+  <!-- Strategy 4 -->
+  <rect x="688" y="352" width="388" height="66" rx="7" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="702" y="372" font-size="11.5" font-weight="700" fill="#1E40AF">Page-Wise OKF + Gemini Embed 2 (3072d Full)</text>
+  <rect x="702" y="381" width="240" height="14" rx="4" fill="#2563EB"/>
+  <text x="952" y="393" font-size="11.5" font-weight="700" fill="#1D4ED8">100.0% R@1</text>
+  <text x="702" y="410" font-size="9.5" fill="#1E3A8A">12.0 KB/page • 3.36 s/page • Zero OCR</text>
+
+  <!-- Footer -->
+  <text x="560" y="462" text-anchor="middle" font-size="10.5" font-style="italic" fill="#64748B">Measured live via google-okf v0.2.0 on MIG29-Flight-Manual-Pt-1.pdf (pages 6, 10, 14, 18, 22, 28, 34, 42, 52, 62) using Gemini API (gemini-embedding-2).</text>
+</svg>

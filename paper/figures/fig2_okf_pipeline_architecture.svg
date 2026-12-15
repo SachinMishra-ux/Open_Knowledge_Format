@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="500" fill="#FFFFFF" rx="12"/>
+
+  <!-- Title -->
+  <text x="560" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Figure 2: Model-Agnostic Page-Wise Multimodal OKF Architecture (google-okf v0.2.0)</text>
+  <text x="560" y="55" text-anchor="middle" font-size="12.5" fill="#475569">Decoupling Page-Wise Document Ingestion, Pluggable Multimodal Embeddings, and Vendor-Neutral Vector Storage</text>
+
+  <!-- STAGE 1: Heterogeneous Data Sources -->
+  <rect x="24" y="84" width="185" height="386" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#card-shadow)"/>
+  <rect x="24" y="84" width="185" height="34" rx="10" fill="#1E293B"/>
+  <rect x="24" y="108" width="185" height="10" fill="#1E293B"/>
+  <text x="116" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">1. Data Sources</text>
+
+  <rect x="38" y="132" width="157" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="116" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">PDF Documents</text>
+  <text x="116" y="167" text-anchor="middle" font-size="9.5" fill="#64748B">Reports, Papers, Filings</text>
+
+  <rect x="38" y="188" width="157" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="116" y="207" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Word (.docx / .doc)</text>
+  <text x="116" y="223" text-anchor="middle" font-size="9.5" fill="#64748B">Contracts, Specs, Tables</text>
+
+  <rect x="38" y="244" width="157" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="116" y="263" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Slides (.pptx / .ppt)</text>
+  <text x="116" y="279" text-anchor="middle" font-size="9.5" fill="#64748B">Decks, Charts, Notes</text>
+
+  <rect x="38" y="300" width="157" height="44" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="116" y="319" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Markdown / Text</text>
+  <text x="116" y="335" text-anchor="middle" font-size="9.5" fill="#64748B">Playbooks, Wikis, Logs</text>
+
+  <rect x="38" y="356" width="157" height="44" rx="6" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="116" y="375" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">Relational &amp; NoSQL</text>
+  <text x="116" y="391" text-anchor="middle" font-size="9.5" fill="#3B82F6">MySQL / MongoDB Schemas</text>
+
+  <text x="116" y="425" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Unified BaseProducer</text>
+  <text x="116" y="440" text-anchor="middle" font-size="9.5" fill="#64748B">Extensible Connector API</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 209 275 L 240 275" stroke="#2563EB" stroke-width="2.2" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- STAGE 2: Page-Wise Extraction & PNG Renderer -->
+  <rect x="248" y="84" width="215" height="386" rx="10" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5" filter="url(#card-shadow)"/>
+  <rect x="248" y="84" width="215" height="34" rx="10" fill="#1D4ED8"/>
+  <rect x="248" y="108" width="215" height="10" fill="#1D4ED8"/>
+  <text x="355" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">2. Page-Wise Renderer</text>
+
+  <rect x="262" y="134" width="187" height="92" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="355" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">Visual Page Rasterizer</text>
+  <text x="355" y="172" text-anchor="middle" font-size="10" fill="#334155">• PyMuPDF (150 DPI PNG)</text>
+  <text x="355" y="188" text-anchor="middle" font-size="10" fill="#334155">• LibreOffice → PDF (opt.)</text>
+  <text x="355" y="204" text-anchor="middle" font-size="10" fill="#334155">• Zero-dep Pillow Fallback</text>
+
+  <rect x="262" y="240" width="187" height="102" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="355" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">Structural Page Extractor</text>
+  <text x="355" y="278" text-anchor="middle" font-size="10" fill="#334155">• Page-boundary splitting</text>
+  <text x="355" y="294" text-anchor="middle" font-size="10" fill="#334155">• Markdown table conversion</text>
+  <text x="355" y="310" text-anchor="middle" font-size="10" fill="#334155">• Speaker notes &amp; headings</text>
+  <text x="355" y="326" text-anchor="middle" font-size="10" fill="#334155">• Parent &amp; Prev/Next links</text>
+
+  <rect x="262" y="356" width="187" height="96" rx="8" fill="#DBEAFE" stroke="#3B82F6"/>
+  <text x="355" y="376" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">Per-Page Dual Artifact</text>
+  <text x="355" y="395" text-anchor="middle" font-size="10" fill="#1E3A8A">1. page_k.png (Visual Pixels)</text>
+  <text x="355" y="411" text-anchor="middle" font-size="10" fill="#1E3A8A">2. page_k.md (OKF Text)</text>
+  <text x="355" y="427" text-anchor="middle" font-size="10" fill="#1E3A8A">3. URI: file://...#page=k</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 463 275 L 494 275" stroke="#2563EB" stroke-width="2.2" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- STAGE 3: Pluggable Multimodal Embedding Layer -->
+  <rect x="502" y="84" width="225" height="386" rx="10" fill="#F0FDFA" stroke="#2DD4BF" stroke-width="1.5" filter="url(#card-shadow)"/>
+  <rect x="502" y="84" width="225" height="34" rx="10" fill="#0F766E"/>
+  <rect x="502" y="108" width="225" height="10" fill="#0F766E"/>
+  <text x="614" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">3. Multimodal Embedder</text>
+
+  <rect x="516" y="132" width="197" height="72" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+  <text x="614" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">Gemini Embedding 2</text>
+  <text x="614" y="167" text-anchor="middle" font-size="9.5" fill="#334155">Built-in (google-genai SDK)</text>
+  <text x="614" y="182" text-anchor="middle" font-size="9.5" fill="#334155">3072d / MRL 768d, 1536d</text>
+  <text x="614" y="196" text-anchor="middle" font-size="9" font-weight="600" fill="#0D9488">BYOK: GEMINI_API_KEY</text>
+
+  <rect x="516" y="216" width="197" height="66" rx="7" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="614" y="235" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">ColPali / ColQwen2 / ColGemma</text>
+  <text x="614" y="251" text-anchor="middle" font-size="9.5" fill="#475569">Open-Weights Vision-Language</text>
+  <text x="614" y="266" text-anchor="middle" font-size="9.5" fill="#475569">Multi-Vector Late Interaction</text>
+
+  <rect x="516" y="294" width="197" height="66" rx="7" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="614" y="313" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">Voyage Multimodal 3 / 3.5</text>
+  <text x="614" y="329" text-anchor="middle" font-size="9.5" fill="#475569">Single-Backbone Interleaved</text>
+  <text x="614" y="344" text-anchor="middle" font-size="9.5" fill="#475569">2048d / MRL + Quantization</text>
+
+  <rect x="516" y="372" width="197" height="80" rx="7" fill="#CCFBF1" stroke="#14B8A6"/>
+  <text x="614" y="391" text-anchor="middle" font-size="10.5" font-weight="700" fill="#134E4A">Pluggable Interface</text>
+  <text x="614" y="408" text-anchor="middle" font-size="9.5" fill="#115E59">embed_page(image_bytes, text)</text>
+  <text x="614" y="424" text-anchor="middle" font-size="9.5" fill="#115E59">Unified Text ↔ Image Space</text>
+  <text x="614" y="440" text-anchor="middle" font-size="9.5" fill="#115E59">Optional Offline Mode (No Key)</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 727 275 L 758 275" stroke="#2563EB" stroke-width="2.2" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- STAGE 4: OKF Bundle + Vector DB + Grounded RAG -->
+  <rect x="766" y="84" width="330" height="386" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" filter="url(#card-shadow)"/>
+  <rect x="766" y="84" width="330" height="34" rx="10" fill="#334155"/>
+  <rect x="766" y="108" width="330" height="10" fill="#334155"/>
+  <text x="931" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4. Portable OKF Bundle &amp; Grounded RAG</text>
+
+  <!-- OKF Bundle Box -->
+  <rect x="782" y="132" width="298" height="118" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="931" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Git-Friendly OKF Directory Bundle</text>
+  <text x="796" y="170" font-size="10" font-family="monospace" fill="#1E293B">bundle/</text>
+  <text x="796" y="186" font-size="10" font-family="monospace" fill="#0F766E">├── embeddings.jsonl   (Vectors + Meta)</text>
+  <text x="796" y="202" font-size="10" font-family="monospace" fill="#1D4ED8">└── documents/report.md (Graph Index)</text>
+  <text x="796" y="218" font-size="10" font-family="monospace" fill="#334155">    └── report/page_1.md + assets/*.png</text>
+  <text x="796" y="236" font-size="9.5" fill="#64748B">Validated via: google-okf lint &lt;bundle&gt;</text>
+
+  <!-- Down arrow inside Stage 4 -->
+  <path d="M 931 250 L 931 273" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+
+  <!-- Vector DB Agnostic Box -->
+  <rect x="782" y="280" width="298" height="72" rx="8" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="931" y="299" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730A3">Any Vector Database (BYO-VDB)</text>
+  <text x="931" y="317" text-anchor="middle" font-size="10" fill="#4338CA">Pinecone • Qdrant • Chroma • Milvus</text>
+  <text x="931" y="333" text-anchor="middle" font-size="10" fill="#4338CA">AWS S3 Vectors • pgvector • Weaviate</text>
+
+  <!-- Down arrow -->
+  <path d="M 931 352 L 931 375" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-slate)"/>
+
+  <!-- Grounded LLM/VLM Box -->
+  <rect x="782" y="382" width="298" height="74" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="931" y="401" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Grounded Multimodal Generation</text>
+  <text x="931" y="419" text-anchor="middle" font-size="10" fill="#047857">Top-k Pages (Image + OKF Markdown)</text>
+  <text x="931" y="436" text-anchor="middle" font-size="10" fill="#047857">Verifiable Page Citations &amp; Metadata-RAG</text>
+</svg>

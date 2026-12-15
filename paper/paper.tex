@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Page Geometry and Typography ---
+\usepackage[margin=0.95in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{placeins}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{hyperref}
+
+% Prevent overfull hboxes on long monospace identifiers and URLs
+\emergencystretch=2.5em
+\sloppy
+
+% Clean ragged-right table column helpers so tabularx never overflows
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={Page-Wise Multimodal Chunking with the Open Knowledge Format: Eliminating Structural Fragmentation for Grounded Retrieval-Augmented Generation},
+    pdfauthor={Sachin Mishra}
+}
+
+% --- Code Listing Styling ---
+\definecolor{codegreen}{rgb}{0,0.55,0.2}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.52,0,0.75}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{backcolour},
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{blue}\bfseries,
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  frame=single,
+  rulecolor=\color{gray!30}
+}
+
+% --- Title and Author Definition ---
+\title{\textbf{\Large Page-Wise Multimodal Chunking with the Open Knowledge Format:\\ Eliminating Structural Fragmentation for Grounded Retrieval-Augmented Generation}}
+
+\author{
+  \textbf{Sachin Mishra} \\
+  Senior Data Scientist \& AI Researcher \\
+  \texttt{sachin19566@gmail.com} \\
+  \url{https://sachinmishra-ux.github.io/Open_Knowledge_Format/}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+% --- Abstract in NeurIPS / Attention-Style Format ---
+\begin{center}
+\section*{\centering \Large Abstract}
+\end{center}
+
+\begin{quotation}
+\noindent Enterprise Retrieval-Augmented Generation (RAG) pipelines overwhelmingly rely on optical character recognition (OCR) or text extraction followed by recursive character splitting or embedding-based semantic chunking. While convenient for plain prose, these text-only partitioning strategies introduce severe structural failure modes on real-world enterprise documents (PDF reports, scanned technical manuals, Word specifications, and PowerPoint slide decks): they tear tabular headers from numeric rows, discard embedded charts and diagrams, fail completely on scanned image-only PDFs, and inject fragmented micro-chunks that degrade downstream generation grounding.
+
+In this paper, we present a \textbf{Page-Wise Multimodal Chunking} architecture built atop the \textbf{Google Open Knowledge Format (OKF)} and implemented in the open-source Python package \texttt{google-okf} (v0.2.0). Rather than fragmenting documents along arbitrary character budgets or costly sentence-similarity breakpoints, our approach treats each document page or presentation slide as an atomic multimodal unit. Each page is simultaneously (i) rasterized into a high-resolution PNG image for direct visual embedding and (ii) serialized into a structured OKF Markdown concept enriched with deterministic YAML provenance (\texttt{source\_document}, \texttt{page\_number}, \texttt{resource\#page=N}) and relative Graph-RAG navigation links (\texttt{parent}, \texttt{previous}, \texttt{next}). Crucially, the architecture is \textbf{model-agnostic} and \textbf{vector-database-agnostic}: it supports natively multimodal encoders including Google's \texttt{gemini-embedding-2} (with Matryoshka Representation Learning), open-weights late-interaction Vision-Language Models such as \texttt{ColPali}/\texttt{ColQwen2}/\texttt{ColGemma}, and single-backbone commercial encoders such as \texttt{voyage-multimodal-3.5}, exporting portable vectors in \texttt{embeddings.jsonl}. Alongside a synthesis of published benchmarks (NVIDIA 2024, NAACL 2025, and ViDoRe v1/v2), we report a \textbf{live empirical evaluation} on the scanned 77-page \textit{MiG-29 Flight Manual} (\texttt{MIG29-Flight-Manual-Pt-1.pdf}): while text-only recursive and semantic chunkers extract zero chunks (\textbf{0.0\% Recall@1}), page-wise multimodal OKF with \texttt{gemini-embedding-2} achieves \textbf{100.0\% Recall@1} and \textbf{1.000 MRR} across 10 technical aviation queries at both 3,072d and 768d MRL ($4\times$ storage reduction).
+\end{quotation}
+
+\vspace{1.2em}
+\begin{quotation}
+\noindent\textbf{Keywords:} Retrieval-Augmented Generation (RAG), Page-Wise Multimodal Chunking, Open Knowledge Format (OKF), Gemini Embedding 2, ColPali, Voyage Multimodal, Matryoshka Representation Learning, Document Grounding.
+\end{quotation}
+
+\newpage
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+Retrieval-Augmented Generation (RAG) has emerged as the dominant paradigm for grounding Large Language Models (LLMs) in proprietary, domain-specific, and rapidly evolving enterprise knowledge~\cite{lewis2020rag}. In theory, RAG mitigates parametric hallucination by retrieving verifiable evidence from an external corpus and conditioning generation on those passages. In practice, however, the factual reliability of a production RAG system is bounded by its \textbf{ingestion and chunking layer}.
+
+Most production RAG pipelines inherit a text-centric ingestion workflow: binary documents (PDFs, Word files, slide decks) are flattened into raw character streams via PDF parsers or OCR engines, segmented using a \textit{Recursive Character Text Splitter} (e.g., 512--1,024 characters with 10--20\% sliding overlap) or a \textit{Semantic Chunker}, and projected into dense text embeddings. While adequate for homogeneous text corpora such as Wikipedia articles, this paradigm systematically breaks down on enterprise knowledge assets—annual financial filings, aerospace flight manuals, technical architecture decks, and legal contracts—where meaning is encoded not merely in linear prose, but in \textbf{2D spatial layout}: multi-column tables, bar charts, schematics, footnotes, and slide hierarchy~\cite{faysse2025colpali}.
+
+Specifically, text-only chunking introduces four compounding failure modes:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Table and Figure Tearing:} Fixed character budgets routinely slice a financial or engineering table between its column headers and its numeric rows, leaving the downstream LLM with orphaned figures and forcing it to guess units, periods, or row labels.
+    \item \textbf{Visual-Semantic Blindness and Scanned-PDF Collapse:} Diagrams, trend charts, blueprints, and scanned PDFs without an embedded text layer yield zero or corrupted tokens under standard PDF parsers.
+    \item \textbf{Unfavorable Compute-Accuracy Trade-offs in Semantic Chunking:} Embedding-based semantic chunkers detect topic shifts between sentences via cosine similarity, but rigorous evaluations show this incurs heavy ingestion latency without consistent downstream gains over fixed-size splitting~\cite{qu2025semanticchunking}.
+    \item \textbf{Provenance Loss and Context Dilution:} Returning 10--20 noisy micro-chunks to recover a single analytical fact dilutes the prompt window and exacerbates the ``Lost in the Middle'' positional degradation observed in modern LLMs~\cite{liu2024lostinthemiddle}.
+\end{enumerate}
+
+To address these limitations, we introduce a \textbf{Page-Wise Multimodal Chunking} methodology standardized through the \textbf{Google Open Knowledge Format (OKF)} and realized in our open-source library \texttt{google-okf}~\cite{mishra2026googleokf}. Our core thesis is straightforward: \textit{for paginated enterprise documents, the author-designed page or slide is already a coherent semantic and visual unit}. By converting every page into a dual representation—a rendered PNG image embedded by a multimodal encoder and a clean, link-validated OKF Markdown file with rich YAML frontmatter—we eliminate brittle text splitting, preserve full visual fidelity, and deliver verifiable page-level grounding across any downstream vector database or multimodal model.
+
+\paragraph{Contributions.} This paper makes four primary contributions:
+\begin{itemize}[leftmargin=1.5em]
+    \item A comparative analysis of recursive character splitting, semantic chunking, and page-wise multimodal chunking, synthesizing published benchmarks from NVIDIA~\cite{nvidia2024chunking}, Chroma Research~\cite{smith2024chroma}, Qu et al.~\cite{qu2025semanticchunking}, ColPali/ViDoRe v1~\cite{faysse2025colpali}, ViDoRe v2~\cite{mace2025vidorev2}, Google DeepMind~\cite{google2026geminiembedding2}, and Voyage AI~\cite{voyage2024multimodal3,voyage2026multimodal35}.
+    \item The design and open-source reference implementation (\texttt{google-okf v0.2.0}) of a page-wise multimodal ingestion pipeline covering PDF, DOCX, DOC, PPTX, PPT, Markdown, and TXT documents alongside relational (MySQL) and NoSQL (MongoDB) schemas.
+    \item A live empirical benchmark on a real-world scanned aerospace manual (\textit{MiG-29 Flight Manual}) demonstrating 100.0\% Recall@1 and $4\times$ MRL storage compression with \texttt{gemini-embedding-2}, paired with an index-footprint and architectural trade-off study comparing \texttt{gemini-embedding-2}, \texttt{ColPali}/\texttt{ColQwen2}/\texttt{ColGemma}, and \texttt{voyage-multimodal-3.5}.
+    \item A four-pillar grounding framework explaining why page-wise multimodal OKF representations yield higher factual faithfulness, deterministic \texttt{\#page=N} citations, and Graph-RAG neighbor traversability.
+\end{itemize}
+
+% ============================================================================
+\section{Background and Related Work}
+% ============================================================================
+
+\subsection{Text Chunking Studies and the Limits of Semantic Splitting}
+Despite chunking being universal in RAG, systematic evaluations only recently emerged. Smith and Troynikov (Chroma Research, 2024)~\cite{smith2024chroma} introduced token-level retrieval metrics (precision, recall, and IoU) to benchmark fixed-token, recursive character, and sentence-level semantic chunkers, demonstrating up to a ${\sim}9\%$ recall swing depending on chunking strategy and parameter tuning.
+
+Crucially, NVIDIA's 2024 empirical benchmark across financial, legal, and scientific documents~\cite{nvidia2024chunking} compared multiple token-based chunking configurations against \textbf{page-level chunking}. Page-level chunking achieved the \textbf{highest overall accuracy (0.648)} and the \textbf{lowest standard deviation (0.107)} across datasets, confirming that natural document pagination aligns closely with coherent analytical units.
+
+Meanwhile, Qu, Tu, and Bao (NAACL 2025 Findings)~\cite{qu2025semanticchunking} directly tested the hypothesis that \textit{semantic chunking} (detecting cosine similarity drops across sentence embeddings) justifies its high ingestion compute cost. Across BEIR and RAGBench evaluations covering document retrieval, evidence retrieval, and answer generation, they concluded that semantic chunking does \textbf{not} deliver consistent, statistically significant improvements over well-configured fixed-size chunking relative to its computational overhead.
+
+\subsection{Visual Document Retrieval and the ViDoRe Benchmarks}
+Recognizing that OCR and text chunking discard critical visual structure, Faysse et al.~\cite{faysse2025colpali} introduced \textbf{ColPali} (ICLR 2025), a Vision-Language Model (PaliGemma-3B) paired with ColBERT-style multi-vector late interaction (\texttt{MaxSim})~\cite{khattab2020colbert}. By rendering document pages directly into images and bypassing OCR and text splitters altogether, ColPali achieved \textbf{81.3\% NDCG@5} on the \textbf{ViDoRe v1} benchmark—outperforming the strongest traditional OCR + layout + text-chunking baseline (\textbf{67.0\% NDCG@5}) by \textbf{+14.3 percentage points}.
+
+As vision-language retrievers rapidly saturated ViDoRe v1 above 90\% NDCG@5, Mac{\'e}, Loison, and Faysse~\cite{mace2025vidorev2} released \textbf{ViDoRe v2} (2025), introducing blind contextual queries, multi-faceted analytical prompts, and multilingual visual documents to reflect real-world enterprise RAG difficulty.
+
+\subsection{Unified Multimodal Embeddings and Matryoshka Scaling}
+Alongside open-weights multi-vector models (ColPali, ColQwen2, ColGemma), single-vector natively multimodal embedding models have matured rapidly:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Gemini Embedding 2 (\texttt{gemini-embedding-2}):} Introduced by Google DeepMind~\cite{google2026geminiembedding2}, Gemini Embedding 2 maps text, images, PDFs, audio, and video into a single unified vector space. It scores \textbf{64.9 NDCG@10} on ViDoRe v2 and natively supports \textbf{Matryoshka Representation Learning (MRL)}~\cite{kusupati2022matryoshka}, allowing truncation from 3,072 dimensions down to 1,536 or 768 dimensions with minimal quality loss.
+    \item \textbf{Voyage Multimodal 3 \& 3.5:} Developed by Voyage AI~\cite{voyage2024multimodal3,voyage2026multimodal35}, these single-backbone models encode interleaved text and document screenshots without modality-gap penalties. The \texttt{voyage-multimodal-3.5} release extends support to video and MRL quantization (2048/1024/512/256 dims), outperforming \texttt{voyage-multimodal-3} by \textbf{+3.03\%} across 15+ visual document retrieval datasets including ViDoRe, ViDoRe v2, and MIRACL-VISION.
+\end{itemize}
+
+\subsection{Context Grounding and Long-Context Positional Bias}
+Liu et al.~\cite{liu2024lostinthemiddle} demonstrated in \textit{Lost in the Middle} (TACL 2024) that LLM accuracy follows a U-shaped curve across long prompt contexts: models attend strongly to information at the beginning and end of the context window, but degrade sharply when relevant evidence is buried in the middle among distractor chunks. This finding directly motivates compact, high-precision page-wise retrieval over high-$k$ micro-chunk stuffing.
+
+% ============================================================================
+\section{Why Page-Wise Multimodal Chunking Outperforms Text Splitters}
+% ============================================================================
+
+Figure~\ref{fig:paradigms} illustrates the structural divergence between recursive character splitting, semantic chunking, and page-wise multimodal OKF chunking when ingesting a typical financial report page containing prose, a structured table, a bar chart, and a footnote. Table~\ref{tab:chunking_comparison} summarizes the architectural trade-offs across five major chunking strategies.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1_chunking_paradigms.pdf}
+    \caption{\textbf{Document Chunking Paradigms.} Recursive character splitters tear tables and drop charts; semantic chunkers add $O(N)$ sentence-embedding overhead while remaining OCR-bound; page-wise multimodal OKF chunking preserves each page as an atomic visual and structural unit.}
+    \label{fig:paradigms}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Comparative Matrix of Document Chunking Strategies for Enterprise RAG.}}
+\label{tab:chunking_comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} L{2.8cm} C{1.5cm} C{1.5cm} C{1.6cm} C{1.8cm} Y @{}}
+\toprule
+\textbf{Chunking Strategy} & \textbf{Visual Fidelity} & \textbf{Table Integrity} & \textbf{Ingestion Cost} & \textbf{Citation Precision} & \textbf{Primary Limitation} \\
+\midrule
+Fixed-Size / Token & None & Broken & Very Low & Approximate & Arbitrary mid-sentence and mid-table cuts. \\
+Recursive Character & None & Often Broken & Low & Approximate & Drops charts; fails on scanned or multi-column PDFs. \\
+Semantic Chunking~\cite{qu2025semanticchunking} & None & Fragile & High ($O(N)$) & Variable & High compute cost with minimal gain over fixed splitting. \\
+OCR + Layout Parser & Partial & Moderate & Med--High & Region-level & Cascading OCR and layout-detection errors. \\
+\textbf{Page-Wise Multimodal OKF (Ours)} & \textbf{Full (PNG)} & \textbf{Intact} & \textbf{Low--Med (1/pg)} & \textbf{Exact (\texttt{\#page=N})} & Multi-page spans require 1-hop OKF neighbor link. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Key Analytical Advantages.}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Human-Authored Semantic Boundaries:} Paginated documents (PDF reports, flight manuals, executive decks, policy manuals) are deliberately composed by human authors so that each page or slide conveys a self-contained analytical frame—pairing a heading, supporting prose, a table or chart, and qualifying footnotes.
+    \item \textbf{Zero OCR Error Propagation at Retrieval Time:} When a page is rendered to a PNG image and embedded by \texttt{gemini-embedding-2}, \texttt{ColPali}, or \texttt{voyage-multimodal-3.5}, retrieval operates directly on pixels. Even when a PDF is 100\% scanned images with zero embedded text, the visual vector still captures complete semantics.
+    \item \textbf{Deterministic Cost Scaling:} Whereas semantic chunking requires embedding every sentence or sliding window to compute breakpoint distances, page-wise multimodal chunking requires strictly \textbf{one embedding call per page} ($O(P)$ for a $P$-page document), making ingestion latency and API cost completely predictable.
+\end{enumerate}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Architecture: Page-Wise Multimodal Open Knowledge Format}
+% ============================================================================
+
+The \textbf{Open Knowledge Format (OKF v0.1)} formalizes enterprise knowledge into a Git-friendly, vendor-neutral directory of Markdown files with structured YAML frontmatter and relative semantic links. In \texttt{google-okf v0.2.0}, we extend OKF to natively unify \textbf{page-wise multimodal document ingestion} with \textbf{structured database schemas} (MySQL and MongoDB). Figure~\ref{fig:architecture} illustrates the four-stage pipeline.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_okf_pipeline_architecture.pdf}
+    \caption{\textbf{System Architecture of \texttt{google-okf v0.2.0}.} Heterogeneous documents and databases are normalized into page-wise dual artifacts (PNG + OKF Markdown), embedded via a pluggable multimodal encoder, and exported as portable OKF bundles with \texttt{embeddings.jsonl}.}
+    \label{fig:architecture}
+\end{figure}
+
+\subsection{Stage 1 \& 2: Multi-Format Page-Wise Extraction and Rasterization}
+\texttt{DocumentProducer} and its companion \texttt{page\_renderer} module support seven document formats: \texttt{.pdf}, \texttt{.docx}, \texttt{.doc}, \texttt{.pptx}, \texttt{.ppt}, \texttt{.md}, and \texttt{.txt}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{PDF (\texttt{.pdf}):} Uses PyMuPDF (\texttt{pymupdf}) to extract per-page text and rasterize every page at configurable resolution (default 150 DPI) directly to PNG bytes with zero external system binary dependencies (no \texttt{poppler} required).
+    \item \textbf{PowerPoint (\texttt{.pptx}, \texttt{.ppt}) and Word (\texttt{.docx}, \texttt{.doc}):} When LibreOffice (\texttt{soffice}) is present, Office files are converted headlessly to PDF and rasterized via PyMuPDF for pixel-exact pagination. When LibreOffice is absent, a pure-Python fallback parses slides via \texttt{python-pptx} and Word documents via \texttt{python-docx} (detecting explicit \texttt{w:br type="page"} and \texttt{w:lastRenderedPageBreak} markers, converting tables to Markdown, preserving speaker notes and embedded images), and renders clean PNG pages via Pillow (with native macOS \texttt{textutil} conversion for legacy \texttt{.doc}).
+    \item \textbf{Markdown and Text (\texttt{.md}, \texttt{.txt}):} Strips existing frontmatter, splits on explicit form-feed (\texttt{\textbackslash f}) or \texttt{<!{-}{-} pagebreak {-}{-}>} markers when present, and renders PNG pages for uniform multimodal embedding.
+\end{itemize}
+
+\subsection{Stage 3: Model-Agnostic Multimodal Embedding Layer}
+The embedding interface accepts \texttt{embed\_page(image\_bytes, text, mime\_type)}, decoupling document ingestion from any single model vendor:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Google Gemini Embedding 2 (Built-in):} Users bring their own \texttt{GEMINI\_API\_KEY} or \texttt{GOOGLE\_API\_KEY} via \texttt{google\_okf.configure(...)}, constructor arguments, YAML config, or CLI flags. Each page PNG is embedded with \texttt{gemini-embedding-2} using optional MRL dimensionality (\texttt{768}, \texttt{1536}, or default \texttt{3072}).
+    \item \textbf{ColPali / ColQwen2 / ColGemma (Open-Weights Local):} Organizations requiring air-gapped or on-premise inference can swap in a local Vision-Language late-interaction encoder over the exact same rendered \texttt{assets/page\_k.png} images.
+    \item \textbf{Voyage Multimodal 3 / 3.5 \& Cohere Embed v4 (Commercial APIs):} Any single-vector multimodal API can be plugged directly into the \texttt{embedder} slot without altering the OKF bundle layout or downstream vector upsert code.
+\end{itemize}
+
+\subsection{Stage 4: Dual-Representation OKF Bundle and Portable Vector Export}
+A key design principle of \texttt{google-okf} is \textbf{separation of human-readable knowledge from raw numeric vectors}. Dumping 3,072 floating-point numbers into YAML frontmatter would bloat Markdown files and break Git readability. Instead, \texttt{write\_bundle()} produces:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Parent Index Concept} (\texttt{documents/<doc>.md}): Summarizes document metadata and links to every page via relative Markdown links.
+    \item \textbf{Page Concepts} (\texttt{documents/<doc>/page\_k.md}): Contains clean YAML frontmatter (\texttt{type: Document Page}, \texttt{page\_number}, \texttt{total\_pages}, \texttt{source\_document}, \texttt{embedding\_model}, \texttt{embedding\_dimensions}, \texttt{page\_image}), extracted Markdown body, and Graph-RAG navigation links (\texttt{[$\uparrow$ Overview]}, \texttt{[$\leftarrow$ Previous Page]}, \texttt{[Next Page $\rightarrow$]}).
+    \item \textbf{Portable Vector Store} (\texttt{embeddings.jsonl}): One JSON record per embedded page containing \texttt{concept\_id}, \texttt{embedding}, \texttt{embedding\_model}, \texttt{embedding\_dimensions}, and full OKF \texttt{metadata}, ready to upsert into Pinecone, Qdrant, Chroma, AWS S3 Vectors, Milvus, or \texttt{pgvector}.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Configuring \texttt{google-okf} with Gemini Embedding 2 and upserting into any vector database.}]
+import google_okf
+from google_okf import DocumentProducer, write_bundle, read_bundle, read_embeddings
+
+# 1. Configure Gemini / Google API key (or set GEMINI_API_KEY / GOOGLE_API_KEY)
+google_okf.configure(gemini_api_key="YOUR_API_KEY", output_dimensionality=768)
+
+# 2. Run page-wise multimodal ingestion across PDF, DOCX, PPTX, MD, TXT
+producer = DocumentProducer(
+    source_dir="./enterprise_docs",
+    output_prefix="documents",
+    page_wise=True,
+    save_page_images=True,
+)
+concepts = producer.produce()
+write_bundle("./okf_bundle", concepts)
+
+# 3. Upsert into ANY vector database (Pinecone, Qdrant, S3 Vectors, pgvector, ...)
+bundle = read_bundle("./okf_bundle")
+for concept_id, rec in read_embeddings("./okf_bundle").items():
+    vector_db.upsert(
+        id=concept_id,
+        values=rec["embedding"],
+        metadata={**rec["metadata"], "text": bundle[concept_id].body},
+    )
+\end{lstlisting}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Comparative Benchmark Synthesis and Empirical Evaluation}
+% ============================================================================
+
+\subsection{Synthesis of Published Retrieval Benchmarks}
+Figure~\ref{fig:benchmarks} and Table~\ref{tab:benchmarks} synthesize verified results from published chunking and visual document retrieval studies. Because these evaluations employ distinct datasets and ranking cutoffs (NDCG@5, NDCG@10, and accuracy), each metric is reported strictly within its native benchmark protocol.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_benchmark_comparison.pdf}
+    \caption{\textbf{Published Empirical Evidence.} Across both text-based paginated studies (NVIDIA 2024) and multimodal visual retrieval suites (ViDoRe v1 \& v2), page-level visual indexing consistently outperforms OCR-based text chunking.}
+    \label{fig:benchmarks}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Synthesis of Published Benchmarks Relevant to Page-Wise Multimodal Chunking.}}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} L{2.8cm} L{2.7cm} L{2.4cm} Y @{}}
+\toprule
+\textbf{Study / Model} & \textbf{Benchmark} & \textbf{Published Result} & \textbf{Key Finding} \\
+\midrule
+NVIDIA (2024)~\cite{nvidia2024chunking} & Enterprise Paginated Docs & \textbf{0.648 Acc.} ($\sigma = 0.107$) & Page-level chunking achieved highest accuracy and lowest variance across financial, legal, and research PDFs. \\
+Qu et al. (2025)~\cite{qu2025semanticchunking} & BEIR \& RAGBench & No consistent gain & Semantic chunking incurs heavy ingestion compute without statistically significant gains over fixed splitting. \\
+ColPali (2025)~\cite{faysse2025colpali} & ViDoRe v1 (NDCG@5) & \textbf{81.3\%} vs. 67.0\% OCR & Direct page-image late interaction beats best OCR + text chunking pipeline by \textbf{+14.3 pts}. \\
+Gemini Embed 2 (2026)~\cite{google2026geminiembedding2} & ViDoRe v2 (NDCG@10) & \textbf{64.9} & Single-vector natively multimodal model with MRL scaling (3072d $\to$ 768d) on blind contextual visual queries. \\
+Voyage Multimodal 3.5~\cite{voyage2026multimodal35} & 15+ Visual Doc Suites & \textbf{+3.03\%} over v3 & Single-backbone interleaved text/image/video retrieval with MRL + quantization across ViDoRe v1/v2 \& MIRACL-VISION. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Why Page-Wise Multimodal OKF Achieves Higher Grounding}
+Figure~\ref{fig:grounding} summarizes the four architectural mechanisms through which page-wise multimodal OKF chunking directly improves factual grounding in downstream LLM/VLM generation:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Zero Table and Figure Tearing:} Numeric tables, units, headers, charts, and footnotes remain co-located within a single atomic page, preventing LLMs from hallucinating mismatched column-row associations.
+    \item \textbf{Deterministic Page-Level Provenance:} Every retrieved vector maps 1-to-1 to a human-auditable \texttt{resource\#page=N} URI and \texttt{page\_image} asset, enabling verifiable inline citations and strict Metadata-RAG filtering.
+    \item \textbf{Graph-RAG Neighbor Traversal:} When an analytical argument spans two consecutive pages (e.g., a table continuing from page 4 to page 5), relative Markdown links (\texttt{[Next Page $\rightarrow$](page\_5.md)}) allow an agent to perform a deterministic 1-hop expansion without inflating base chunk sizes.
+    \item \textbf{Compact, High-Signal Prompt Windows:} Supplying the top-3 exact pages (both PNG image and clean Markdown) replaces 15--20 overlapping micro-chunks, raising signal-to-noise ratio and mitigating the ``Lost in the Middle'' positional drop~\cite{liu2024lostinthemiddle}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig4_grounding_mechanism.pdf}
+    \caption{\textbf{Four Grounding Pillars.} Whole-page atomicity, deterministic YAML provenance, Graph-RAG neighbor links, and compact high-signal contexts jointly reduce downstream RAG hallucinations.}
+    \label{fig:grounding}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Live Empirical Evaluation on the MiG-29 Flight Manual}
+To rigorously test page-wise multimodal OKF chunking under realistic enterprise conditions, we benchmarked \texttt{google-okf v0.2.0} live on a real-world scanned aerospace manual: the 77-page \textit{GAF T.O. 1F-MIG29-1 Flight Manual} (\texttt{MIG29-Flight-Manual-Pt-1.pdf}). Inspection via PyMuPDF confirms that the entire 77-page manual contains \textbf{0 extractable text characters} (every page consists of rasterized engineering diagrams, cockpit abbreviation tables, performance curves, and operational fault tables).
+
+We selected a 10-page representative subset spanning the manual (original pages 6, 10, 14, 18, 22, 28, 34, 42, 52, and 62)—covering table of contents, HUD glossary tables, 3-view aircraft dimension blueprints (57'\,2'' / 17.42\,m), engine fuel/control regions (IDLE/Cruise/MIL/AB), NH speed controller curves (100.7\% RPM at 62\,$^\circ$C CIT), afterburner ignition thresholds (72--76\% RPM), \texttt{LH ENG START} fault tables (35\% RPM cutoff), APU power output (77.5\,kW), and ground refuelling Tank 1 capacity (650\,L)—and authored 10 domain-specific engineering queries (one ground-truth target page per query).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig5_mig29_empirical_benchmark.pdf}
+    \caption{\textbf{Live Empirical Evaluation on the MiG-29 Flight Manual.} (A) Per-query top-1 cosine similarity across 10 engineering queries (all 10/10 ranked \#1). (B) Text-only recursive and semantic chunkers collapse to 0.0\% Recall@1 on scanned technical PDFs, whereas \texttt{google-okf} + \texttt{gemini-embedding-2} achieves 100.0\% Recall@1 at both 768d MRL ($4\times$ smaller) and 3072d.}
+    \label{fig:mig29}
+\end{figure}
+
+Table~\ref{tab:mig29} reports the exact live measured metrics alongside our 5-format end-to-end verification (PDF, DOCX, PPTX, MD, TXT). Remarkably, \texttt{gemini-embedding-2} at \textbf{768d MRL} matched full \textbf{3,072d} accuracy identically (\textbf{100.0\% Recall@1}, \textbf{1.000 MRR}, \textbf{100.0\% NDCG@5}) while cutting vector storage by \textbf{4$\times$} (3.0\,KB vs.\ 12.0\,KB per page) and slightly improving average top-1 cosine similarity (0.5342 vs.\ 0.5193).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Live Retrieval Benchmark on the Scanned MiG-29 Flight Manual (10 Pages, 10 Queries).}}
+\label{tab:mig29}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} C{1.3cm} C{1.2cm} C{1.5cm} C{1.5cm} C{1.5cm} Y @{}}
+\toprule
+\textbf{Pipeline Configuration} & \textbf{Recall@1} & \textbf{MRR} & \textbf{NDCG@5} & \textbf{Vec / Page} & \textbf{Ingest / pg} & \textbf{Observed Behavior} \\
+\midrule
+Recursive Char Splitter (Text) & 0.0\% & 0.000 & 0.0\% & N/A & --- & 0 chars extracted; total ingestion failure. \\
+Semantic Chunking (Text-Only) & 0.0\% & 0.000 & 0.0\% & N/A & --- & 0 chars extracted; requires brittle OCR stage. \\
+\textbf{Page-Wise OKF + Gemini 2 (768d MRL)} & \textbf{100.0\%} & \textbf{1.000} & \textbf{100.0\%} & \textbf{3.0 KB} & \textbf{3.18 s} & \textbf{10/10 Rank-1 hits; $4\times$ smaller index; avg sim 0.534.} \\
+\textbf{Page-Wise OKF + Gemini 2 (3072d Full)} & \textbf{100.0\%} & \textbf{1.000} & \textbf{100.0\%} & 12.0 KB & 3.36 s & 10/10 Rank-1 hits; full precision; avg sim 0.519. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In addition, on a multi-format digital-born verification corpus (2-page PDF, 2-page DOCX with Markdown tables, 2-slide PPTX, 2-page MD, and 1-page TXT), \texttt{google-okf v0.2.0} produced 13 OKF concepts and 9 embedded PNG page vectors with zero broken Graph-RAG links (\texttt{google-okf lint}), ranking the target financial PDF page \#1 (cosine similarity 0.5371 vs.\ 0.4338 for page 2). All 12 automated unit tests pass in ${<}0.1$\,s.
+
+\subsection{Multimodal Embedding Backend Trade-offs}
+Because \texttt{google-okf} decouples PNG page rasterization from embedding inference, practitioners can select among \texttt{gemini-embedding-2}, \texttt{ColPali}/\texttt{ColQwen2}/\texttt{ColGemma}, and \texttt{voyage-multimodal-3.5} based on index RAM, deployment privacy, and query latency (Figure~\ref{fig:tradeoffs} and Table~\ref{tab:models}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig6_multimodal_model_tradeoffs.pdf}
+    \caption{\textbf{Multimodal Backend Trade-offs.} (A) Uncompressed vector storage footprint per 10,000 document pages on a log scale: single-vector MRL models require $20\times$--$85\times$ less RAM than multi-vector patch grids. (B) Deployment selection guide across Gemini Embedding 2, ColPali/ColQwen2/ColGemma, and Voyage Multimodal 3.5.}
+    \label{fig:tradeoffs}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Comparison of Multimodal Embedding Backends Compatible with Page-Wise OKF Bundles.}}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} L{3.0cm} L{2.1cm} C{2.0cm} C{1.8cm} Y @{}}
+\toprule
+\textbf{Model Family} & \textbf{Vector Type} & \textbf{Dimensions} & \textbf{Deployment} & \textbf{Best Fit} \\
+\midrule
+\texttt{gemini-embedding-2}~\cite{google2026geminiembedding2} & Single-vector (MRL) & 3072 / 1536 / 768 & Managed API & Unified text, image, PDF, audio, and video; standard ANN vector DBs. \\
+\texttt{ColPali} / \texttt{ColQwen2} / \texttt{ColGemma}~\cite{faysse2025colpali} & Multi-vector (\texttt{MaxSim}) & Patch grid $\times$ 128d & Self-hosted (Open) & Maximum fine-grained visual/table recall; air-gapped on-premise clusters. \\
+\texttt{voyage-multimodal-3.5}~\cite{voyage2026multimodal35} & Single-vector (MRL) & 2048 $\to$ 256 (int8/bin) & Managed API & Storage-constrained visual document and video search at scale. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Limitations and Future Work}
+% ============================================================================
+
+While page-wise multimodal chunking offers decisive advantages on paginated enterprise documents, several engineering trade-offs merit discussion:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Dense Continuous Prose and Cross-Page Tables:} For unformatted plain-text logs or multi-page financial tables that span 3+ pages without repeating headers, pure single-page retrieval benefits from 1-hop Graph-RAG neighbor expansion using the OKF \texttt{previous}/\texttt{next} links.
+    \item \textbf{Single-Vector vs.\ Multi-Vector Index Footprint:} As quantified in Figure~\ref{fig:tradeoffs}, single-vector MRL models (\texttt{gemini-embedding-2}, \texttt{voyage-multimodal-3.5}) store one compact 256--3072d vector per page and work with every standard ANN vector database, whereas late-interaction models (\texttt{ColPali}/\texttt{ColQwen2}) store ${\sim}1,030$ patch vectors per page (${\sim}2.64$\,GB per 10k pages in fp16), trading higher index memory for fine-grained patch matching.
+    \item \textbf{Legacy Binary Office Fidelity:} While \texttt{google-okf} provides a zero-dependency Pillow renderer for \texttt{.docx} and \texttt{.pptx}, pixel-exact typography for complex legacy \texttt{.doc}/\texttt{.ppt} files benefits from an optional LibreOffice installation.
+    \item \textbf{Future Work:} Planned extensions include native built-in adapter classes for \texttt{ColPali}/\texttt{ColGemma} and \texttt{voyage-multimodal-3.5} inside \texttt{google\_okf.embeddings}, automated cross-document semantic link discovery, and a large-scale end-to-end generation faithfulness benchmark measuring citation precision and hallucination rate across ViDoRe v2 and full-length technical manuals.
+\end{itemize}
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+The emergence of natively multimodal embedding models (\texttt{gemini-embedding-2} and \texttt{voyage-multimodal-3.5}) alongside vision-language late-interaction retrievers (\texttt{ColPali}, \texttt{ColQwen2}, and \texttt{ColGemma}) renders legacy OCR-plus-recursive-character-splitting pipelines obsolete for paginated enterprise documents. As our live MiG-29 Flight Manual benchmark demonstrates, text-only chunkers collapse completely on scanned technical manuals while page-wise multimodal OKF chunking achieves 100.0\% Recall@1 even at 768d MRL ($4\times$ compression). By combining \textbf{page-wise multimodal chunking} with the \textbf{Google Open Knowledge Format (OKF)}, \texttt{google-okf v0.2.0} provides an open-source, model-agnostic, and vector-database-agnostic foundation that preserves visual and tabular fidelity, simplifies ingestion cost to one embedding per page, and delivers auditable, Graph-RAG-ready grounding for modern AI systems.
+
+% --- Bibliography ---
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
