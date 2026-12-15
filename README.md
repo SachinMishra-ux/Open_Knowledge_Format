@@ -41,9 +41,11 @@ The **Open Knowledge Format (OKF v0.1)** is an open, vendor-neutral standard int
 
 ## ⚡ Highlighted Features
 
-* **🔌 Flat File Connector (`DocumentProducer`)**:
-  * Extracts raw text from **PDF**, **DOCX**, **Markdown**, and **TXT** files.
-  * Captures file metadata (creation/modification times, paths) automatically.
+* **🔌 Multimodal Page-Wise Document Connector (`DocumentProducer`)**:
+  * Extracts content from **PDF**, **DOCX**, **DOC**, **PPTX**, **PPT**, **Markdown**, and **TXT** files.
+  * Uses **page-wise chunking** (instead of recursive character splitting), producing one OKF Markdown Concept per page/slide with cross-linked parent and prev/next navigation.
+  * Converts each page/slide to a PNG image and generates multimodal embeddings with Google's **Gemini Embedding 2** (`gemini-embedding-2`) whenever a Gemini or Google API key is configured.
+  * Automatically writes `embeddings.jsonl` alongside the OKF Markdown bundle so vectors can be inserted directly into any vector database.
 * **🗄️ Relational Database Connector (`MySQLProducer`)**:
   * Scans table schemas, column types, primary keys, and foreign keys.
   * Auto-generates clean Markdown schema tables.
@@ -91,9 +93,20 @@ google-okf init my_knowledge_bundle
 ### 2. Run a Producer
 Run a connector to extract metadata from a source and write it into a bundle folder:
 
-**Flat Files:**
+**Flat Files (Page-Wise Chunking):**
 ```bash
 google-okf produce --type files --src-dir ./raw_documents --out-dir my_knowledge_bundle
+```
+
+**Flat Files with Gemini Embedding 2 (Multimodal Page-to-Image Embeddings):**
+```bash
+# Using --gemini-api-key (or --google-api-key)
+google-okf produce --type files --src-dir ./raw_documents --out-dir my_knowledge_bundle \
+  --gemini-api-key "$GEMINI_API_KEY" --embedding-dim 768 --save-page-images
+
+# Or using GEMINI_API_KEY / GOOGLE_API_KEY from environment
+export GEMINI_API_KEY="your-api-key"
+google-okf produce --type files --src-dir ./raw_documents --out-dir my_knowledge_bundle --embed
 ```
 
 **MySQL / Relational DB:**
@@ -107,11 +120,16 @@ google-okf produce --type mongodb --uri "mongodb+srv://user:pass@cluster.mongodb
 ```
 
 ### 3. Using a Configuration File
-You can also store connection details in a YAML config file (`config.yaml`):
+You can also store connection details or Gemini embedding settings in a YAML config file (`config.yaml`):
 ```yaml
-producer: mysql
-uri: "mysql+pymysql://user:pass@host:port/dbname?ssl-mode=REQUIRED"
+producer: files
+source_dir: "./raw_documents"
 output_dir: "my_knowledge_bundle"
+gemini_api_key: "YOUR_GEMINI_API_KEY"  # or use GEMINI_API_KEY / GOOGLE_API_KEY env var with embed: true
+embedding_model: "gemini-embedding-2"
+output_dimensionality: 768
+page_wise: true
+save_page_images: true
 ```
 And run it with:
 ```bash
@@ -128,20 +146,55 @@ google-okf lint my_knowledge_bundle
 
 ## Programmatic Usage
 
-### 1. Flat Files Import
+### 1. Flat Files Import (Page-Wise + Optional Gemini Embedding 2)
 ```python
-from google_okf import DocumentProducer, write_bundle
+import google_okf
+from google_okf import DocumentProducer, write_bundle, read_embeddings
 
-# Initialize producer for a folder of documents
+# Option A: Configure Gemini / Google API key once for the package
+google_okf.configure(
+    gemini_api_key="YOUR_GEMINI_API_KEY",  # or google_api_key="..."
+    embedding_model="gemini-embedding-2",
+    output_dimensionality=768,             # Optional: 768, 1536, or 3072 (default)
+)
+
+# Initialize producer for a folder of documents (PDF, DOCX, DOC, PPTX, PPT, MD, TXT)
 producer = DocumentProducer(
     source_dir="./financial_statements",
     output_prefix="documents/financials",
-    tags=["finance", "annual-report"]
+    tags=["finance", "annual-report"],
+    page_wise=True,                        # Page-wise chunking (default: True)
+    save_page_images=True,                 # Optional: also save rendered page PNGs
 )
 
-# Extract and write to bundle
+# Extract page-wise Markdown concepts + multimodal page-image embeddings
 concepts = producer.produce()
 write_bundle("my_okf_bundle", concepts)
+
+# Load vectors + Markdown bodies from my_okf_bundle to insert into ANY vector DB
+bundle = google_okf.read_bundle("my_okf_bundle")
+records = read_embeddings("my_okf_bundle")
+
+for concept_id, record in records.items():
+    vector = record["embedding"]              # List[float] from gemini-embedding-2
+    metadata = record["metadata"]             # type, title, page_number, source_document, tags, ...
+    markdown_text = bundle[concept_id].body   # Clean page-wise Markdown context
+    # vector_db.upsert(id=concept_id, values=vector, metadata={**metadata, "text": markdown_text})
+```
+
+**Output Bundle Structure:**
+```text
+my_okf_bundle/
+├── embeddings.jsonl                      # Multimodal Gemini Embedding 2 vectors + metadata
+└── documents/
+    └── financials/
+        ├── q4_report.md                  # Parent index linking all pages
+        └── q4_report/
+            ├── page_1.md                 # Page 1 OKF Markdown Concept
+            ├── page_2.md                 # Page 2 OKF Markdown Concept
+            └── assets/                   # Rendered page PNGs (when save_page_images=True)
+                ├── page_1.png
+                └── page_2.png
 ```
 
 ### 2. MySQL / SQL Database Import
@@ -225,9 +278,8 @@ uv run python -m unittest discover tests
 
 To bridge the gap between raw enterprise datasets and production-grade RAG, we are actively developing the following extensions:
 
-* **🚀 Multimodal Document & Layout Parsing**
-  * **Current Limit**: Flat-file extraction only captures raw textual content, ignoring images, flow structures, and tabular data layouts.
-  * **Upcoming Upgrade**: Integration of multimodal layout-aware OCR (e.g. LayoutParser, PyMuPDF) to automatically extract nested tables and convert embedded images/diagrams directly into vector-compatible Markdown representations.
+* **✅ Multimodal Page-Wise Document Ingestion & Gemini Embedding 2 (Shipped in v0.2.0)**
+  * Supports **PDF, DOCX, DOC, PPTX, PPT, MD, and TXT** with page-wise chunking, page-to-PNG rendering, `gemini-embedding-2` multimodal embeddings, and vector-DB-agnostic `embeddings.jsonl` export.
   
 * **🔌 Enterprise-Grade Connectors**
   * **Current Limit**: Supports PDF/DOCX flat files, MySQL, and MongoDB.

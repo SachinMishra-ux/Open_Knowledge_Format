@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 import yaml
@@ -13,10 +14,17 @@ class Concept(BaseModel):
     tags: Optional[List[str]] = Field(default_factory=list)
     timestamp: Optional[datetime] = None
     body: str = ""
+    embedding: Optional[List[float]] = Field(default=None, exclude=True)
+    embedding_model: Optional[str] = None
+    embedding_dimensions: Optional[int] = None
+    page_image_bytes: Optional[bytes] = Field(default=None, exclude=True)
 
     def get_frontmatter(self) -> Dict[str, Any]:
-        """Return a dictionary of the frontmatter fields (excluding body)."""
-        data = self.model_dump(exclude={"body"}, exclude_none=True)
+        """Return a dictionary of the frontmatter fields (excluding body and binary/vector blobs)."""
+        data = self.model_dump(
+            exclude={"body", "embedding", "page_image_bytes"},
+            exclude_none=True,
+        )
         # Add any extra attributes dynamically added to the model
         if self.model_extra:
             data.update(self.model_extra)
@@ -39,16 +47,16 @@ class Concept(BaseModel):
         content = content.strip()
         if not content.startswith("---"):
             raise ValueError("Invalid OKF file format: must start with '---' frontmatter delimiter")
-            
-        parts = content.split("---", 2)
-        if len(parts) < 3:
+
+        match = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)(.*)$", content, re.DOTALL)
+        if not match:
             raise ValueError("Invalid OKF file format: missing closing '---' frontmatter delimiter")
-            
-        yaml_content = parts[1]
-        body = parts[2].lstrip()
-        
+
+        yaml_content = match.group(1)
+        body = match.group(2).lstrip()
+
         frontmatter = yaml.safe_load(yaml_content) or {}
         if "type" not in frontmatter:
             raise ValueError("Invalid OKF file format: 'type' is a required field in frontmatter")
-            
+
         return cls(**frontmatter, body=body)
